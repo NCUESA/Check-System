@@ -33,13 +33,14 @@ const onUpdateBtnClicked = () => {
 <template>
     <div class="accordion-item">
         <h2 class="accordion-header" :id="headerId">
-        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" :data-bs-target="`#${collapseId}`" aria-expanded="false" :aria-controls="collapseId" :class="{
-            'fw-bold': announcement.on_top
+        <button class="accordion-button" type="button" data-bs-toggle="collapse" :data-bs-target="`#${collapseId}`" :aria-expanded="String(announcement.on_top)" :aria-controls="collapseId" :class="{
+            'fw-bold': announcement.on_top,
+            'collapsed': !announcement.on_top
         }">
             {{ props.announcement.title }}
         </button>
         </h2>
-        <div :id="collapseId" class="accordion-collapse collapse" :aria-labelledby="headerId" :data-bs-parent="`#${parentId}`">
+        <div :id="collapseId" class="accordion-collapse collapse" :class="{ 'show': announcement.on_top }" :aria-labelledby="headerId" :data-bs-parent="`#${parentId}`">
             <div class="accordion-body">
                 <div class="announcement-content mb-3" v-html="sanitizedContent"></div>
                 <div class="d-grid" v-if="page.props.is_admin">
