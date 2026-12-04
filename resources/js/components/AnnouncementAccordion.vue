@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import Editor from '@tinymce/tinymce-vue'
 import { Announcement, SharedData } from '../types';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import { usePage } from '@inertiajs/vue3';
-import { TINYMCE_API_KEY } from '../utils';
+import { sanitizeHtml } from '../utils';
 
 const page = usePage<SharedData>()
 
@@ -14,9 +13,8 @@ const props = defineProps<{
     announcement: Announcement
 }>();
 
-const tinyMCEConfig = ref({
-    menubar: false, 
-    toolbar: false
+const sanitizedContent = computed(() => {
+    return sanitizeHtml(props.announcement.content ?? '')
 });
 
 const collapseId = computed(() => {
@@ -43,12 +41,7 @@ const onUpdateBtnClicked = () => {
         </h2>
         <div :id="collapseId" class="accordion-collapse collapse" :aria-labelledby="headerId" :data-bs-parent="`#${parentId}`">
             <div class="accordion-body">
-                <Editor class="accordion-body"
-                    :api-key="TINYMCE_API_KEY"
-                    :initial-value="props.announcement.content"
-                    :init="tinyMCEConfig"
-                    :readonly="true"
-                />
+                <div class="announcement-content mb-3" v-html="sanitizedContent"></div>
                 <div class="d-grid" v-if="page.props.is_admin">
                     <button type="button" class="btn btn-warning btn-block" @click="onUpdateBtnClicked">更新指南</button>
                 </div>    
@@ -56,3 +49,18 @@ const onUpdateBtnClicked = () => {
         </div>
     </div>
 </template>
+
+<style scoped>
+.announcement-content {
+    overflow-wrap: anywhere;
+}
+
+.announcement-content :deep(img) {
+    max-width: 100%;
+    height: auto;
+}
+
+.announcement-content :deep(table) {
+    max-width: 100%;
+}
+</style>

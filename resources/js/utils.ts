@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify'
 import { useToast } from "vue-toast-notification";
 import 'vue-toast-notification/dist/theme-bootstrap.css';
 
@@ -41,3 +42,16 @@ export const toastErrors = (errors: any) => {
 }
 
 export const TINYMCE_API_KEY = import.meta.env.VITE_TINYMCE_API_KEY ?? ""
+
+// 讓 HTML 內的連結一律另開分頁，並避免被開啟的頁面存取 window.opener
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+    const href = node.tagName === 'A' ? node.getAttribute('href') : null
+    if (href && !href.startsWith('#')) {
+        node.setAttribute('target', '_blank')
+        node.setAttribute('rel', 'noopener noreferrer')
+    }
+})
+
+export const sanitizeHtml = (html: string): string => {
+    return DOMPurify.sanitize(html)
+}
